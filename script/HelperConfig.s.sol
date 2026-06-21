@@ -3,7 +3,7 @@ pragma solidity 0.8.19;
 
 import {Script} from "forge-std/Script.sol";
 import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
-
+import {LinkToken} from "test/mocks/LinkToken.sol";
 
 abstract contract CodeConstants {
     /* VRF Mock values*/
@@ -28,6 +28,7 @@ contract HelperConfig is CodeConstants,Script{
         uint32 callbackGasLimit;
         uint256 subscriptionId;
         address link;
+        address account;
     }
 
     NetworkConfig public localNetworkConfig;
@@ -60,6 +61,7 @@ function getSepoliaEthConfig() public pure returns (NetworkConfig memory){
         callbackGasLimit:50000,
         subscriptionId: 0,
         link:0x779877A7B0D9E8603169DdbD7836e478b4624789
+        account:
     });
 }
 function getOrCreateAnvilEthConfig() public returns (NetworkConfig memory){
@@ -72,7 +74,7 @@ function getOrCreateAnvilEthConfig() public returns (NetworkConfig memory){
         MOCK_GAS_PRICE_LINK,
         MOCK_WEI_PER_UNIT_LINK
     );
- 
+    LinkToken linkToken = new LinkToken();
     vm.stopBroadcast();
     localNetworkConfig = NetworkConfig({        
         entrancefee: 0.005 ether,
@@ -80,7 +82,8 @@ function getOrCreateAnvilEthConfig() public returns (NetworkConfig memory){
         vrfCoordinator:address(vrfCoordinatorMock),
         gaslane:0x1770bdc7eec7771f7ba4ffd640f34260d7f095b79c92d34a5b2551d6f6cfd2be,
         callbackGasLimit:50000,
-        subscriptionId: 0
+        subscriptionId: 0,
+        link: address(linkToken)
     });
     return localNetworkConfig;
 }

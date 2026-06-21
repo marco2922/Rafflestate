@@ -36,7 +36,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
     error Raffle_SendMoreToEnterRaffle();
     error Raffle_TransferFailed();
     error Raffle_RaffleNotOpen();
-    error Raffle_UpKeepNotNeeded(uint256 balance, uint256 playersLength, uint256 raffleState);
+    error Raffle_UpkeepNotNeeded(uint256 balance, uint256 playersLength, uint256 raffleState);
     /*Type Declarations */
     enum RaffleState{
         OPEN,
@@ -58,6 +58,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
     /*Events */
     event RaffleEntered(address indexed player);
     event WinnerPicked(address indexed Winner);
+    event RequestedraffleWinner(uint256 indexed requestId);
 
     constructor(uint256 entrancefee,uint256 interval, address vrfCoordinator,bytes32 gasLane,uint256 subscriptionId,uint32 callbackGasLimit)
     VRFConsumerBaseV2Plus (vrfCoordinator) {
@@ -109,7 +110,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
         // check to see if enough time has passed
         (bool upkeepNeeded, ) = checkUpkeep("");
         if (!upkeepNeeded){
-            revert Raffle_UpKeepNotNeeded(address(this).balance, s_players.length, uint256(s_raffleState));
+            revert Raffle_UpkeepNotNeeded(address(this).balance, s_players.length, uint256(s_raffleState));
         }
         
         s_raffleState = RaffleState.CALCULATING;
@@ -123,7 +124,8 @@ contract Raffle is VRFConsumerBaseV2Plus {
                 extraArgs: VRFV2PlusClient._argsToBytes(VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
                 )
                 });
-                 s_vrfCoordinator.requestRandomWords(request);
+                uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+                emit RequestedraffleWinner(requestId);
          
             
 
@@ -165,4 +167,10 @@ contract Raffle is VRFConsumerBaseV2Plus {
     function getPlayer(uint256 indexOfPlayer) external view returns(address) {
         return s_players[indexOfPlayer];
     } 
+    function getLastTimeStamp() external view returns(uint256) {
+        return s_lastTimeStamp;
+    }
+    function getRecentWinner() external view returns(address) {
+        return s_recentWinner;
+    }
 }
